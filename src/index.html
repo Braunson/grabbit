@@ -99,6 +99,20 @@
   footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
   footer button { font-size: 12px; padding: 8px 12px; color: var(--muted); }
   .setup p { color: var(--muted); line-height: 1.5; margin: 6px 0 16px; }
+
+  [x-cloak] { display: none !important; }
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,.6); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about { max-width: 400px; width: 90%; text-align: center; }
+  .about h1 { font-size: 22px; }
+  .about p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
+  .about b { color: var(--ink); }
+  .links { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .link { color: var(--accent); cursor: pointer; font-weight: 700; font-size: 14px; }
+  .link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -176,9 +190,28 @@
 
       <footer>
         <button @click="openFolder()">Open downloads folder</button>
-        <button :disabled="updating" @click="runUpdate(true)"
-                x-text="updating ? 'Checking…' : 'Update yt-dlp'"></button>
+        <div>
+          <button @click="about = true">About</button>
+          <button :disabled="updating" @click="runUpdate(true)"
+                  x-text="updating ? 'Checking…' : 'Update yt-dlp'"></button>
+        </div>
       </footer>
+
+      <!-- ABOUT -->
+      <div class="overlay" x-show="about" x-cloak @click.self="about = false"
+           @keydown.escape.window="about = false">
+        <div class="card about">
+          <h1>Grab<span>bit</span></h1>
+          <p>v<span x-text="appVersion"></span> — a free, open-source video downloader made with ❤️ by Geekybeaver.ca.</p>
+          <p>All the heavy lifting is done by the brilliant <b>yt-dlp</b> project<template x-if="status.version"><span> (engine <span x-text="status.version"></span>)</span></template> and <b>FFmpeg</b>. Grabbit is just the friendly face.</p>
+          <div class="links">
+            <span class="link" @click="openUrl(repo)">Grabbit source code</span>
+            <span class="link" @click="openUrl('https://github.com/yt-dlp/yt-dlp')">yt-dlp project</span>
+            <span class="link" @click="openUrl(repo + '/issues')">Report a problem</span>
+          </div>
+          <button style="margin-top:18px" @click="about = false">Close</button>
+        </div>
+      </div>
     </div>
   </template>
 </main>
@@ -196,10 +229,15 @@ function app() {
     busy: false, pct: 0, speed: '', eta: '',
     msg: '', msgClass: '', error: '',
     log: [], updating: false,
+    about: false, appVersion: '',
+    repo: 'https://github.com/Braunson/grabbit',
+
+    openUrl(u) { window.__TAURI__.opener.openUrl(u); },
 
     async init() {
       await listen('install_progress', e => this.installPct = e.payload);
       await listen('dl_line', e => this.handleLine(e.payload));
+      this.appVersion = await window.__TAURI__.app.getVersion();
 
       // Check for a new Grabbit release (your GitHub latest.json). Silent on failure.
       this.checkAppUpdate();

@@ -22,8 +22,7 @@ There's also a manual "Update yt-dlp" button in the footer for impatient moments
    ```
    Keep the private key file safe; losing it means shipped apps can never accept another update.
 2. **Paste the public key** it prints into `pubkey` in `src-tauri/tauri.conf.json`.
-3. **Set the endpoint**: replace `YOUR_GITHUB_USERNAME` in the same file.
-4. **Add two GitHub repo secrets** (Settings → Secrets → Actions):
+3. **Add two GitHub repo secrets** (Settings → Secrets → Actions):
    - `TAURI_SIGNING_PRIVATE_KEY` — contents of the private key file
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — the password you chose (or empty string)
 
@@ -34,7 +33,7 @@ git tag v1.0.0
 git push --tags
 ```
 
-Wait ~10 min, then grab `Grabbit_1.0.0_x64-setup.exe` from the GitHub release and send it to him once. Every version after that reaches him automatically.
+Wait ~10 min, then grab `Grabbit_1.0.0_x64-setup.exe` from the GitHub release and send it to users once. Every version after that reaches them automatically.
 
 ## Building locally
 
