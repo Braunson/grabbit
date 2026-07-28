@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Grabbit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
 <style>
   :root {
@@ -19,88 +19,118 @@
     --ok: #7cc46f;
     --err: #ff6b6b;
     --radius: 14px;
+    --mono: "IBM Plex Mono", Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
     margin: 0;
     background:
-      radial-gradient(1200px 500px at 80% -10%, rgba(255,93,58,.08), transparent 60%),
+      radial-gradient(1200px 500px at 80% -10%, rgba(255,93,58,.07), transparent 60%),
       var(--bg);
     color: var(--ink);
-    font-family: "Bricolage Grotesque", sans-serif;
+    font-family: "Inter", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 28px 24px 20px; }
+  main { max-width: 660px; margin: 0 auto; padding: 26px 24px 20px; }
+  [x-cloak] { display: none !important; }
 
-  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
-  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
   h1 span { color: var(--accent); }
-  .ver { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted); }
+  .ver { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
   .card { background: var(--panel); border: 1px solid #2e2925; border-radius: var(--radius); padding: 18px; }
 
-  label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px 2px; }
+  label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px 2px; }
 
   input[type=text], select {
-    width: 100%; padding: 12px 14px; border-radius: 10px;
+    width: 100%; padding: 11px 13px; border-radius: 10px;
     border: 1px solid #3a332e; background: var(--panel-2); color: var(--ink);
-    font: 500 15px "Bricolage Grotesque", sans-serif; outline: none;
-    user-select: text;
+    font: 500 14px "Inter", sans-serif; outline: none; user-select: text;
   }
   input[type=text]:focus, select:focus { border-color: var(--accent); }
   input::placeholder { color: #6b6156; }
 
   .row { display: flex; gap: 12px; margin-top: 14px; }
   .row > div { flex: 1; }
-
   .folder { display: flex; gap: 8px; }
-  .folder input { flex: 1; font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+  .folder input { flex: 1; font-family: var(--mono); font-size: 11px; }
 
   button {
     border: 0; border-radius: 10px; cursor: pointer;
-    font: 700 15px "Bricolage Grotesque", sans-serif;
-    padding: 12px 16px; color: var(--ink); background: var(--panel-2);
+    font: 600 14px "Inter", sans-serif;
+    padding: 11px 15px; color: var(--ink); background: var(--panel-2);
     transition: transform .05s ease, filter .15s ease;
   }
   button:hover { filter: brightness(1.15); }
   button:active { transform: translateY(1px); }
   button:disabled { opacity: .45; cursor: default; }
+  .btn-sm { font-size: 12px; padding: 7px 11px; }
 
   .go {
-    width: 100%; margin-top: 18px; padding: 16px;
-    font-size: 18px; letter-spacing: .01em;
+    width: 100%; margin-top: 16px; padding: 15px;
+    font-size: 16px; font-weight: 700;
     background: var(--accent); color: var(--accent-ink);
-    box-shadow: 0 6px 24px rgba(255,93,58,.25);
+    box-shadow: 0 6px 24px rgba(255,93,58,.22);
   }
 
-  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 14px; }
-  .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 13px; color: var(--muted); font-size: 13px; }
+  .check input { accent-color: var(--accent); width: 15px; height: 15px; }
 
-  .bar-wrap { margin-top: 18px; }
-  .bar { height: 14px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+  /* Preview */
+  .preview { display: flex; gap: 12px; margin-top: 14px; padding: 10px; background: var(--panel-2); border-radius: 10px; align-items: center; }
+  .preview img { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; background: #000; flex-shrink: 0; }
+  .preview .t { font-size: 13px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .preview .m { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .probing { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+  /* Queue / history items */
+  .items { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .item { display: flex; gap: 12px; padding: 12px; align-items: center; }
+  .item img { width: 84px; height: 47px; object-fit: cover; border-radius: 6px; background: #000; flex-shrink: 0; }
+  .item .body { flex: 1; min-width: 0; }
+  .item .t { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .m { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .item .err-t { font-size: 11px; color: var(--err); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+  .badge.ok { color: var(--ok); }
+  .badge.err { color: var(--err); }
+  .badge.run { color: var(--accent); }
+
+  .bar { height: 8px; border-radius: 999px; background: #0d0b0a; overflow: hidden; margin-top: 8px; }
   .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), #ffa03a); transition: width .2s ease; }
-  .bar-meta { display: flex; justify-content: space-between; margin-top: 6px; font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); }
+  .bar-meta { display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
 
-  .msg { margin-top: 14px; font-size: 15px; font-weight: 700; }
+  .msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
   .msg.ok { color: var(--ok); }
   .msg.err { color: var(--err); }
 
-  details { margin-top: 16px; }
+  details { margin-top: 14px; }
   summary { cursor: pointer; font-size: 12px; color: var(--muted); }
   .log {
-    margin-top: 8px; max-height: 160px; overflow-y: auto;
+    margin-top: 8px; max-height: 140px; overflow-y: auto;
     background: #0d0b0a; border-radius: 10px; padding: 10px 12px;
-    font-family: "IBM Plex Mono", monospace; font-size: 11px; line-height: 1.5;
+    font-family: var(--mono); font-size: 11px; line-height: 1.5;
     color: #b8ab99; white-space: pre-wrap; word-break: break-all; user-select: text;
   }
 
-  footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
   footer button { font-size: 12px; padding: 8px 12px; color: var(--muted); }
-  .setup p { color: var(--muted); line-height: 1.5; margin: 6px 0 16px; }
+  .setup p { color: var(--muted); line-height: 1.5; margin: 6px 0 16px; font-size: 14px; }
 
-  [x-cloak] { display: none !important; }
+  /* Splash */
+  .splash {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  }
+  .splash h1 { font-size: 30px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+  .splash .s { font-size: 12px; color: var(--muted); }
+
+  /* About modal */
   .overlay {
     position: fixed; inset: 0; z-index: 50;
     background: rgba(0,0,0,.6); backdrop-filter: blur(2px);
@@ -108,15 +138,22 @@
   }
   .about { max-width: 400px; width: 90%; text-align: center; }
   .about h1 { font-size: 22px; }
-  .about p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
+  .about p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 10px 0 0; }
   .about b { color: var(--ink); }
-  .links { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-  .link { color: var(--accent); cursor: pointer; font-weight: 700; font-size: 14px; }
+  .links { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .link { color: var(--accent); cursor: pointer; font-weight: 600; font-size: 13px; }
   .link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
 <main x-data="app()" x-init="init()">
+
+  <!-- SPLASH -->
+  <div class="splash" x-show="!checked">
+    <h1>Grab<span style="color:var(--accent)">bit</span></h1>
+    <div class="s">Warming up…</div>
+  </div>
+
   <header>
     <h1>Grab<span>bit</span></h1>
     <div class="ver" x-text="status.version ? 'yt-dlp ' + status.version : ''"></div>
@@ -126,10 +163,10 @@
   <template x-if="!ready && checked">
     <div class="card setup">
       <label>One-time setup</label>
-      <p>VideoGrab needs to grab its download engine (yt-dlp + ffmpeg) from the internet. This happens once and takes a minute or two.</p>
+      <p>Grabbit needs to grab its download engine (yt-dlp + ffmpeg) from the internet. This happens once and takes a minute or two.</p>
       <button class="go" :disabled="installing" @click="setup()"
               x-text="installing ? installMsg : 'Install download engine'"></button>
-      <div class="bar-wrap" x-show="installing">
+      <div x-show="installing" style="margin-top:14px">
         <div class="bar"><div :style="'width:' + installPct + '%'"></div></div>
       </div>
       <div class="msg err" x-show="error" x-text="error"></div>
@@ -142,7 +179,16 @@
       <div class="card">
         <label>Video link</label>
         <input type="text" x-model="url" placeholder="Paste a YouTube / Facebook / TikTok link…"
-               @keydown.enter="download()">
+               @input.debounce.600ms="doProbe()" @keydown.enter="enqueue()">
+
+        <div class="probing" x-show="probing">Looking up video…</div>
+        <div class="preview" x-show="preview" x-cloak>
+          <img :src="preview?.thumb" alt="">
+          <div>
+            <div class="t" x-text="preview?.title"></div>
+            <div class="m" x-text="[preview?.uploader, preview?.duration].filter(Boolean).join(' • ')"></div>
+          </div>
+        </div>
 
         <div class="row">
           <div>
@@ -163,29 +209,67 @@
           </div>
         </div>
 
-        <div class="check">
-          <input type="checkbox" id="pl" x-model="playlist">
-          <label for="pl" style="margin:0; text-transform:none; letter-spacing:0; font-size:14px; font-weight:500;">Download whole playlist if the link is one</label>
-        </div>
-
-        <button class="go" :disabled="busy || !url.trim()" @click="download()"
-                x-text="busy ? 'Downloading…' : 'Download'"></button>
-
-        <div class="bar-wrap" x-show="busy || pct > 0">
-          <div class="bar"><div :style="'width:' + pct + '%'"></div></div>
-          <div class="bar-meta">
-            <span x-text="pct + '%'"></span>
-            <span x-text="speed"></span>
-            <span x-text="eta ? 'ETA ' + eta : ''"></span>
+        <div class="row">
+          <div>
+            <label>Use my browser login</label>
+            <select x-model="browser">
+              <option value="">Off</option>
+              <option value="chrome">Chrome</option>
+              <option value="edge">Edge</option>
+              <option value="firefox">Firefox</option>
+              <option value="brave">Brave</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <div class="check" style="margin-top:0; padding-bottom:11px;">
+              <input type="checkbox" id="pl" x-model="playlist">
+              <label for="pl" style="margin:0; text-transform:none; letter-spacing:0; font-size:13px; font-weight:500;">Download whole playlist</label>
+            </div>
           </div>
         </div>
 
+        <button class="go" :disabled="!url.trim()" @click="enqueue()">Download</button>
         <div class="msg" :class="msgClass" x-show="msg" x-text="msg"></div>
 
         <details>
           <summary>Details</summary>
           <div class="log" x-ref="log"><template x-for="l in log"><div x-text="l"></div></template></div>
         </details>
+      </div>
+
+      <!-- QUEUE + HISTORY -->
+      <div class="items" x-show="items.length">
+        <template x-for="item in items" :key="item.id">
+          <div class="card item">
+            <img :src="item.thumb || ''" alt="">
+            <div class="body">
+              <div class="t" x-text="item.title || item.url"></div>
+              <div class="m" x-text="itemMeta(item)"></div>
+              <template x-if="item.status === 'downloading'">
+                <div>
+                  <div class="bar"><div :style="'width:' + item.pct + '%'"></div></div>
+                  <div class="bar-meta">
+                    <span x-text="item.pct + '%'"></span>
+                    <span x-text="item.speed"></span>
+                    <span x-text="item.eta ? 'ETA ' + item.eta : ''"></span>
+                  </div>
+                </div>
+              </template>
+              <div class="err-t" x-show="item.status === 'failed' && item.error" x-text="item.error"></div>
+            </div>
+            <div class="actions">
+              <span class="badge run" x-show="item.status === 'downloading'">Downloading</span>
+              <span class="badge" x-show="item.status === 'queued'">Queued</span>
+              <span class="badge ok" x-show="item.status === 'done'">Done</span>
+              <span class="badge err" x-show="item.status === 'failed'">Failed</span>
+              <span class="badge" x-show="item.status === 'cancelled'">Cancelled</span>
+              <button class="btn-sm" x-show="item.status === 'downloading'" @click="cancel(item)">Cancel</button>
+              <button class="btn-sm" x-show="item.status === 'failed' || item.status === 'cancelled'" @click="retry(item)">Retry</button>
+              <button class="btn-sm" x-show="item.status === 'done' && item.file" @click="openFile(item)">Open</button>
+              <button class="btn-sm" x-show="item.status !== 'downloading'" @click="remove(item)">✕</button>
+            </div>
+          </div>
+        </template>
       </div>
 
       <footer>
@@ -202,7 +286,7 @@
            @keydown.escape.window="about = false">
         <div class="card about">
           <h1>Grab<span>bit</span></h1>
-          <p>v<span x-text="appVersion"></span> — a free, open-source video downloader made with ❤️ by Geekybeaver.ca.</p>
+          <p>v<span x-text="appVersion"></span> — a free, open-source video downloader made with ❤️ by Geekybeaver.ca</p>
           <p>All the heavy lifting is done by the brilliant <b>yt-dlp</b> project<template x-if="status.version"><span> (engine <span x-text="status.version"></span>)</span></template> and <b>FFmpeg</b>. Grabbit is just the friendly face.</p>
           <div class="links">
             <span class="link" @click="openUrl(repo)">Grabbit source code</span>
@@ -226,28 +310,64 @@ function app() {
     status: { ytdlp: false, ffmpeg: false, version: null },
     installing: false, installPct: 0, installMsg: 'Installing…',
     url: '', quality: 'best', dest: '', playlist: false,
-    busy: false, pct: 0, speed: '', eta: '',
+    preview: null, probing: false, probeSeq: 0,
+    items: [], active: null,
     msg: '', msgClass: '', error: '',
     log: [], updating: false,
     about: false, appVersion: '',
+    lastClip: '',
+    browser: '', focused: true,
     repo: 'https://github.com/Braunson/grabbit',
 
     openUrl(u) { window.__TAURI__.opener.openUrl(u); },
 
+    async notify(title, body) {
+      try {
+        const n = window.__TAURI__.notification;
+        let ok = await n.isPermissionGranted();
+        if (!ok) ok = (await n.requestPermission()) === 'granted';
+        if (ok) n.sendNotification({ title, body });
+      } catch (e) {}
+    },
+
+    loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem('grabbit-prefs') || '{}');
+        if (p.quality) this.quality = p.quality;
+        if (p.browser !== undefined) this.browser = p.browser;
+        if (p.playlist !== undefined) this.playlist = p.playlist;
+      } catch (e) {}
+    },
+    savePrefs() {
+      localStorage.setItem('grabbit-prefs', JSON.stringify({
+        quality: this.quality, browser: this.browser, playlist: this.playlist,
+      }));
+    },
+
     async init() {
       await listen('install_progress', e => this.installPct = e.payload);
       await listen('dl_line', e => this.handleLine(e.payload));
+      await listen('tauri://focus', () => { this.focused = true; this.checkClipboard(); });
+      await listen('tauri://blur', () => { this.focused = false; });
+
+      this.loadPrefs();
+      this.$watch('quality', () => this.savePrefs());
+      this.$watch('browser', () => this.savePrefs());
+      this.$watch('playlist', () => this.savePrefs());
+
       this.appVersion = await window.__TAURI__.app.getVersion();
-
-      // Check for a new Grabbit release (your GitHub latest.json). Silent on failure.
-      this.checkAppUpdate();
-
       this.dest = await window.__TAURI__.path.downloadDir();
+
+      try { this.items = JSON.parse(await invoke('load_history')); } catch (e) {}
+
+      this.checkAppUpdate();
       await this.refresh();
       this.checked = true;
 
-      // Silent self-update of yt-dlp on every launch.
-      if (this.ready) this.runUpdate(false);
+      if (this.ready) {
+        this.runUpdate(false);       // silent yt-dlp self-update
+        this.checkClipboard();       // auto-fill a copied link
+      }
     },
 
     async checkAppUpdate() {
@@ -260,9 +380,20 @@ function app() {
           await window.__TAURI__.process.relaunch();
         }
       } catch (e) {
-        // Offline or endpoint not configured yet — carry on, the app still works.
         console.warn('update check skipped:', e);
       }
+    },
+
+    async checkClipboard() {
+      if (!this.ready || this.url.trim()) return;
+      try {
+        const text = (await window.__TAURI__.clipboardManager.readText() || '').trim();
+        if (text && text !== this.lastClip && /^https?:\/\/\S+$/i.test(text)) {
+          this.lastClip = text;
+          this.url = text;
+          this.doProbe();
+        }
+      } catch (e) {}
     },
 
     async refresh() {
@@ -282,6 +413,7 @@ function app() {
           await invoke('install_ffmpeg');
         }
         await this.refresh();
+        if (this.ready) this.checkClipboard();
       } catch (e) {
         this.error = 'Setup failed: ' + e;
       }
@@ -306,48 +438,140 @@ function app() {
       if (dir) this.dest = dir;
     },
 
-    async openFolder() {
-      await window.__TAURI__.opener.openPath(this.dest);
+    async openFolder() { await window.__TAURI__.opener.openPath(this.dest); },
+    async openFile(item) {
+      try { await window.__TAURI__.opener.openPath(item.file); }
+      catch (e) { await window.__TAURI__.opener.openPath(this.dest); }
+    },
+
+    async doProbe() {
+      const u = this.url.trim();
+      this.preview = null;
+      if (!u || !/^https?:\/\//i.test(u)) return;
+      const seq = ++this.probeSeq;
+      this.probing = true;
+      try {
+        const raw = await invoke('probe', { url: u, browser: this.browser });
+        if (seq !== this.probeSeq) return;   // stale response, user typed again
+        const info = JSON.parse(raw.split('\n')[0]);
+        this.preview = {
+          title: info.title,
+          thumb: info.thumbnail,
+          uploader: info.uploader || info.channel || '',
+          duration: info.duration_string || '',
+        };
+      } catch (e) {
+        if (seq === this.probeSeq) this.preview = null;
+      }
+      if (seq === this.probeSeq) this.probing = false;
+    },
+
+    itemMeta(item) {
+      const q = { best: 'Best', 2160: '4K', 1080: '1080p', audio: 'MP3' }[item.quality] || item.quality;
+      return [q, new Date(item.at).toLocaleDateString()].filter(Boolean).join(' • ');
+    },
+
+    enqueue() {
+      const u = this.url.trim();
+      if (!u) return;
+      this.items.unshift({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        url: u,
+        title: this.preview?.title || '',
+        thumb: this.preview?.thumb || '',
+        quality: this.quality,
+        dest: this.dest,
+        playlist: this.playlist,
+        browser: this.browser,
+        status: 'queued',
+        pct: 0, speed: '', eta: '', error: '', file: '',
+        at: Date.now(),
+      });
+      this.url = ''; this.preview = null; this.msg = '';
+      this.pump();
+    },
+
+    async pump() {
+      if (this.active) return;
+      const next = this.items.findLast(i => i.status === 'queued');
+      if (!next) return;
+      this.active = next;
+      next.status = 'downloading';
+      next.cancelRequested = false;
+      this.log = [];
+      try {
+        const code = await invoke('start_download', {
+          url: next.url, quality: next.quality, dest: next.dest,
+          playlist: next.playlist, browser: next.browser || '',
+        });
+        next.status = code === 0 ? 'done' : (next.cancelRequested ? 'cancelled' : 'failed');
+        if (next.status === 'failed' && !next.error) {
+          next.error = 'Download failed — try Update yt-dlp, then Retry.';
+        }
+        if (next.status === 'done') next.pct = 100;
+      } catch (e) {
+        next.status = 'failed';
+        next.error = String(e);
+      }
+      if (!this.focused && (next.status === 'done' || next.status === 'failed')) {
+        this.notify(
+          next.status === 'done' ? 'Download complete' : 'Download failed',
+          next.title || next.url
+        );
+      }
+      this.active = null;
+      this.persist();
+      this.pump();
+    },
+
+    cancel(item) {
+      item.cancelRequested = true;
+      invoke('cancel_download');
+    },
+
+    retry(item) {
+      item.status = 'queued';
+      item.pct = 0; item.speed = ''; item.eta = ''; item.error = '';
+      this.pump();
+    },
+
+    remove(item) {
+      this.items = this.items.filter(i => i.id !== item.id);
+      this.persist();
+    },
+
+    persist() {
+      const keep = this.items
+        .filter(i => i.status !== 'downloading' && i.status !== 'queued')
+        .slice(0, 50)
+        .map(({ id, url, title, thumb, quality, dest, playlist, browser, status, error, file, at }) =>
+          ({ id, url, title, thumb, quality, dest, playlist, browser, status, error, file, at, pct: 0, speed: '', eta: '' }));
+      invoke('save_history', { json: JSON.stringify(keep) }).catch(() => {});
     },
 
     handleLine(line) {
+      const item = this.active;
       // Progress lines look like: "PCT  45.2%| 5.00MiB/s|00:12"
       const m = line.match(/^PCT\s+([\d.]+)%\|\s*(\S+)\|(\S+)/);
-      if (m) {
-        this.pct = Math.round(parseFloat(m[1]));
-        this.speed = m[2] === 'Unknown' ? '' : m[2];
-        this.eta = m[3] === 'Unknown' ? '' : m[3];
-      } else if (line.trim()) {
+      if (m && item) {
+        item.pct = Math.round(parseFloat(m[1]));
+        item.speed = m[2] === 'Unknown' ? '' : m[2];
+        item.eta = m[3] === 'Unknown' ? '' : m[3];
+        return;
+      }
+      // Learn the final file path from yt-dlp's own output.
+      const f = line.match(/Merging formats into "(.+)"/) ||
+                line.match(/\[ExtractAudio\] Destination: (.+)$/) ||
+                line.match(/\[download\] Destination: (.+)$/) ||
+                line.match(/\[download\] (.+) has already been downloaded/);
+      if (f && item) item.file = f[1];
+      // Surface yt-dlp's ERROR lines as the item's failure reason.
+      const err = line.match(/^ERROR:\s*(.+)$/);
+      if (err && item) item.error = err[1];
+      if (line.trim()) {
         this.log.push(line);
         this.$nextTick(() => { const el = this.$refs.log; if (el) el.scrollTop = el.scrollHeight; });
       }
-    },
-
-    async download() {
-      if (this.busy || !this.url.trim()) return;
-      this.busy = true; this.pct = 0; this.speed = ''; this.eta = '';
-      this.msg = ''; this.log = [];
-      try {
-        const code = await invoke('start_download', {
-          url: this.url.trim(),
-          quality: this.quality,
-          dest: this.dest,
-          playlist: this.playlist,
-        });
-        if (code === 0) {
-          this.pct = 100;
-          this.msg = 'Done! Saved to ' + this.dest;
-          this.msgClass = 'ok';
-          this.url = '';
-        } else {
-          this.msg = 'Download failed — try "Update yt-dlp" below, then retry.';
-          this.msgClass = 'err';
-        }
-      } catch (e) {
-        this.msg = 'Error: ' + e;
-        this.msgClass = 'err';
-      }
-      this.busy = false;
     },
   };
 }

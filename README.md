@@ -22,7 +22,8 @@ There's also a manual "Update yt-dlp" button in the footer for impatient moments
    ```
    Keep the private key file safe; losing it means shipped apps can never accept another update.
 2. **Paste the public key** it prints into `pubkey` in `src-tauri/tauri.conf.json`.
-3. **Add two GitHub repo secrets** (Settings → Secrets → Actions):
+3. **Set the endpoint**: replace `Braunson` with your GitHub username in the same file.
+4. **Add two GitHub repo secrets** (Settings → Secrets → Actions):
    - `TAURI_SIGNING_PRIVATE_KEY` — contents of the private key file
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — the password you chose (or empty string)
 

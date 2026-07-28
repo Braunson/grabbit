@@ -7,13 +7,17 @@
 use serde::Serialize;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager};
 
 const YTDLP_URL: &str =
     "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
 const FFMPEG_URL: &str =
     "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-win64-gpl.zip";
+
+/// Holds the currently-running yt-dlp process so the UI can cancel it.
+struct ActiveChild(Mutex<Option<Child>>);
 
 fn bin_dir(app: &AppHandle) -> PathBuf {
     let dir = app
@@ -44,8 +48,6 @@ fn no_window(_cmd: &mut Command) {}
 
 /// If the installer bundled a yt-dlp.exe (in the read-only resources dir),
 /// copy it into the writable bin dir on first run so `-U` self-updates work.
-/// Every app update also ships a freshly-built yt-dlp — overwrite is fine
-/// because yt-dlp keeps itself newer anyway.
 fn bootstrap_from_bundle(app: &AppHandle) {
     let target = ytdlp_exe(app);
     if target.exists() {
@@ -168,6 +170,51 @@ async fn update_ytdlp(app: AppHandle) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// Fetch video metadata (title, thumbnail, duration…) without downloading.
+/// Returns yt-dlp's raw JSON for the first item.
+#[tauri::command]
+async fn probe(app: AppHandle, url: String, browser: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let exe = ytdlp_exe(&app);
+        let mut c = Command::new(&exe);
+        c.args([
+            "-j",
+            "--no-download",
+            "--no-playlist",
+            "--playlist-items",
+            "1",
+            "--socket-timeout",
+            "10",
+        ]);
+        if !browser.is_empty() {
+            c.args(["--cookies-from-browser", &browser]);
+        }
+        c.arg(&url)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+        no_window(&mut c);
+        let out = c.output().map_err(|e| e.to_string())?;
+        if out.status.success() {
+            Ok(String::from_utf8_lossy(&out.stdout).to_string())
+        } else {
+            Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Kill the currently-running download, if any.
+#[tauri::command]
+fn cancel_download(app: AppHandle) -> bool {
+    let state = app.state::<ActiveChild>();
+    let mut guard = state.0.lock().unwrap();
+    if let Some(child) = guard.as_mut() {
+        return child.kill().is_ok();
+    }
+    false
+}
+
 #[tauri::command]
 async fn start_download(
     app: AppHandle,
@@ -175,6 +222,7 @@ async fn start_download(
     quality: String,
     dest: String,
     playlist: bool,
+    browser: String,
 ) -> Result<i32, String> {
     tauri::async_runtime::spawn_blocking(move || -> Result<i32, String> {
         let dir = bin_dir(&app);
@@ -187,6 +235,10 @@ async fn start_download(
             .arg("--windows-filenames")
             .arg("--progress-template")
             .arg("download:PCT %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s");
+
+        if !browser.is_empty() {
+            c.args(["--cookies-from-browser", &browser]);
+        }
 
         if playlist {
             c.arg("--yes-playlist");
@@ -230,6 +282,9 @@ async fn start_download(
         let stdout = child.stdout.take().ok_or("no stdout")?;
         let stderr = child.stderr.take().ok_or("no stderr")?;
 
+        // Park the child in shared state so cancel_download can reach it.
+        *app.state::<ActiveChild>().0.lock().unwrap() = Some(child);
+
         let app2 = app.clone();
         let err_thread = std::thread::spawn(move || {
             for line in BufReader::new(stderr).lines().flatten() {
@@ -242,11 +297,36 @@ async fn start_download(
         }
 
         err_thread.join().ok();
-        let status = child.wait().map_err(|e| e.to_string())?;
-        Ok(status.code().unwrap_or(-1))
+
+        // Take the child back out and reap it.
+        let taken = app.state::<ActiveChild>().0.lock().unwrap().take();
+        match taken {
+            Some(mut child) => {
+                let status = child.wait().map_err(|e| e.to_string())?;
+                Ok(status.code().unwrap_or(-1))
+            }
+            None => Ok(-1),
+        }
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+fn history_path(app: &AppHandle) -> PathBuf {
+    app.path()
+        .app_local_data_dir()
+        .expect("no app data dir")
+        .join("history.json")
+}
+
+#[tauri::command]
+fn load_history(app: AppHandle) -> String {
+    std::fs::read_to_string(history_path(&app)).unwrap_or_else(|_| "[]".into())
+}
+
+#[tauri::command]
+fn save_history(app: AppHandle, json: String) -> Result<(), String> {
+    std::fs::write(history_path(&app), json).map_err(|e| e.to_string())
 }
 
 fn main() {
@@ -255,12 +335,19 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_notification::init())
+        .manage(ActiveChild(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             get_status,
             install_ytdlp,
             install_ffmpeg,
             update_ytdlp,
-            start_download
+            probe,
+            cancel_download,
+            start_download,
+            load_history,
+            save_history
         ])
         .run(tauri::generate_context!())
         .expect("error while running Grabbit");

@@ -8,6 +8,8 @@
     "dialog:default",
     "opener:default",
     "updater:default",
-    "process:default"
+    "process:default",
+    "clipboard-manager:allow-read-text",
+    "notification:default"
   ]
 }
