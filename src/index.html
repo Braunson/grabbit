@@ -94,7 +94,9 @@
   .item .t { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .item .m { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .item .err-t { font-size: 11px; color: var(--err); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .item .actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+
+  .ph { width: 84px; height: 47px; border-radius: 6px; background: var(--panel-2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
   .badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
   .badge.ok { color: var(--ok); }
   .badge.err { color: var(--err); }
@@ -183,7 +185,7 @@
 
         <div class="probing" x-show="probing">Looking up video…</div>
         <div class="preview" x-show="preview" x-cloak>
-          <img :src="preview?.thumb" alt="">
+          <template x-if="preview?.thumb"><img :src="preview.thumb" alt=""></template>
           <div>
             <div class="t" x-text="preview?.title"></div>
             <div class="m" x-text="[preview?.uploader, preview?.duration].filter(Boolean).join(' • ')"></div>
@@ -241,7 +243,8 @@
       <div class="items" x-show="items.length">
         <template x-for="item in items" :key="item.id">
           <div class="card item">
-            <img :src="item.thumb || ''" alt="">
+            <template x-if="item.thumb"><img :src="item.thumb" alt=""></template>
+            <template x-if="!item.thumb"><div class="ph">🎬</div></template>
             <div class="body">
               <div class="t" x-text="item.title || item.url"></div>
               <div class="m" x-text="itemMeta(item)"></div>
@@ -286,8 +289,8 @@
            @keydown.escape.window="about = false">
         <div class="card about">
           <h1>Grab<span>bit</span></h1>
-          <p>v<span x-text="appVersion"></span> — a free, open-source video downloader made with ❤️ by Geekybeaver.ca</p>
-          <p>All the heavy lifting is done by the brilliant <b>yt-dlp</b> project<template x-if="status.version"><span> (engine <span x-text="status.version"></span>)</span></template> and <b>FFmpeg</b>. Grabbit is just the friendly face.</p>
+          <p>v<span x-text="appVersion"></span> — a free, open-source video downloader made with ❤️ by Geekybeaver.ca.</p>
+          <p>All the heavy lifting is done by the brilliant <b>yt-dlp</b> project<template x-if="status.version"><span> (engine <span x-text="status.version"></span>)</span></template> and <b>FFmpeg</b>. Grabbit is just the friendly face, made for a family member.</p>
           <div class="links">
             <span class="link" @click="openUrl(repo)">Grabbit source code</span>
             <span class="link" @click="openUrl('https://github.com/yt-dlp/yt-dlp')">yt-dlp project</span>
@@ -317,7 +320,7 @@ function app() {
     about: false, appVersion: '',
     lastClip: '',
     browser: '', focused: true,
-    repo: 'https://github.com/Braunson/grabbit',
+    repo: 'https://github.com/YOUR_GITHUB_USERNAME/grabbit',
 
     openUrl(u) { window.__TAURI__.opener.openUrl(u); },
 
@@ -438,10 +441,13 @@ function app() {
       if (dir) this.dest = dir;
     },
 
-    async openFolder() { await window.__TAURI__.opener.openPath(this.dest); },
+    async openFolder() {
+      try { await invoke('open_path', { path: this.dest }); }
+      catch (e) { this.msg = 'Could not open folder: ' + e; this.msgClass = 'err'; }
+    },
     async openFile(item) {
-      try { await window.__TAURI__.opener.openPath(item.file); }
-      catch (e) { await window.__TAURI__.opener.openPath(this.dest); }
+      try { await invoke('open_path', { path: item.file }); }
+      catch (e) { this.openFolder(); }
     },
 
     async doProbe() {
@@ -462,8 +468,21 @@ function app() {
         };
       } catch (e) {
         if (seq === this.probeSeq) this.preview = null;
+        this.log.push('Preview lookup failed: ' + e);
       }
       if (seq === this.probeSeq) this.probing = false;
+    },
+
+    async fetchMeta(item) {
+      try {
+        const raw = await invoke('probe', { url: item.url, browser: item.browser || '' });
+        const info = JSON.parse(raw.split('\n')[0]);
+        item.title = info.title || item.title;
+        item.thumb = info.thumbnail || item.thumb;
+        this.persist();
+      } catch (e) {
+        this.log.push('Preview lookup failed: ' + e);
+      }
     },
 
     itemMeta(item) {
@@ -488,6 +507,9 @@ function app() {
         at: Date.now(),
       });
       this.url = ''; this.preview = null; this.msg = '';
+      this.probeSeq++; this.probing = false;   // kill any in-flight preview lookup
+      const added = this.items[0];
+      if (!added.title) this.fetchMeta(added); // backfill title/thumb after the fact
       this.pump();
     },
 

@@ -312,6 +312,27 @@ async fn start_download(
     .map_err(|e| e.to_string())?
 }
 
+/// Open a file or folder with the OS default handler. Done in Rust (via
+/// Explorer) to sidestep the opener plugin's path-permission scoping entirely.
+#[tauri::command]
+fn open_path(path: String) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        let mut c = Command::new("explorer");
+        c.arg(&path);
+        no_window(&mut c);
+        c.spawn().map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(windows))]
+    {
+        Command::new("xdg-open")
+            .arg(&path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 fn history_path(app: &AppHandle) -> PathBuf {
     app.path()
         .app_local_data_dir()
@@ -346,6 +367,7 @@ fn main() {
             probe,
             cancel_download,
             start_download,
+            open_path,
             load_history,
             save_history
         ])
