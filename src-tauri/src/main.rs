@@ -36,6 +36,20 @@ fn ytdlp_exe(app: &AppHandle) -> PathBuf {
     return bin_dir(app).join("yt-dlp");
 }
 
+/// Reject anything that isn't a plain http(s) URL before it reaches yt-dlp's argv.
+/// yt-dlp treats any argument starting with `-` as an option (e.g. `--exec`,
+/// `--config-location`), so an unvalidated "URL" is an argument-injection /
+/// code-execution vector. We require an http/https scheme here; callers must
+/// still pass the value after a `--` end-of-options separator as defence in depth.
+fn validate_url(url: &str) -> Result<(), String> {
+    let lower = url.trim().to_ascii_lowercase();
+    if lower.starts_with("http://") || lower.starts_with("https://") {
+        Ok(())
+    } else {
+        Err("Invalid URL: only http:// and https:// links are allowed".into())
+    }
+}
+
 /// Prevent a console window flashing up when we spawn processes on Windows.
 #[cfg(windows)]
 fn no_window(cmd: &mut Command) {
@@ -174,6 +188,7 @@ async fn update_ytdlp(app: AppHandle) -> Result<String, String> {
 /// Returns yt-dlp's raw JSON for the first item.
 #[tauri::command]
 async fn probe(app: AppHandle, url: String, browser: String) -> Result<String, String> {
+    validate_url(&url)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         let exe = ytdlp_exe(&app);
         let mut c = Command::new(&exe);
@@ -189,7 +204,9 @@ async fn probe(app: AppHandle, url: String, browser: String) -> Result<String, S
         if !browser.is_empty() {
             c.args(["--cookies-from-browser", &browser]);
         }
-        c.arg(&url)
+        // `--` ends option parsing so the URL can never be read as a yt-dlp flag.
+        c.arg("--")
+        .arg(&url)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
         no_window(&mut c);
@@ -224,6 +241,7 @@ async fn start_download(
     playlist: bool,
     browser: String,
 ) -> Result<i32, String> {
+    validate_url(&url)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<i32, String> {
         let dir = bin_dir(&app);
         let exe = ytdlp_exe(&app);
@@ -273,7 +291,8 @@ async fn start_download(
 
         c.arg("-o")
             .arg(format!("{}/%(title)s.%(ext)s", dest.trim_end_matches(['/', '\\'])));
-        c.arg(&url);
+        // `--` ends option parsing so the URL can never be read as a yt-dlp flag.
+        c.arg("--").arg(&url);
 
         c.stdout(Stdio::piped()).stderr(Stdio::piped());
         no_window(&mut c);

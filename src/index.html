@@ -493,6 +493,7 @@ function app() {
     enqueue() {
       const u = this.url.trim();
       if (!u) return;
+      if (!/^https?:\/\//i.test(u)) { this.msg = 'Enter a valid http(s) link.'; return; }
       this.items.unshift({
         id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
         url: u,
